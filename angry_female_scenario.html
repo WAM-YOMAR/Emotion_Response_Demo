@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Understanding Emotional Responses in Voice Communication</title>
+    <meta name="author" content="Anonymity" />
+    <meta name="keywords" content="emotion in voice, user study" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .explanations {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .explanations b {
+            color: #d32f2f;
+        }
+        #instruction {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1976d2;
+        }
+        #currentSmiley {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        #currentSmiley:hover {
+            transform: scale(1.1);
+        }
+        #recordButton {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        #recordButton:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #recProg {
+            width: 200px;
+            height: 20px;
+        }
+        #result {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+        }
+        .error {
+            background-color: #ffebee;
+            color: #c62828;
+            border: 1px solid #ef9a9a;
+        }
+    </style>
+</head>
+<body>
+	<h1>Emotional Expression and Response in Voice Interaction</h1>
+
+	<div class="explanations">
+		<p>
+			<strong>Your task:</strong> You will respond emotionally to a conversational agent based on what you hear.
+			We are interested in your natural emotional reaction to the voice and the situation it describes.
+		</p>
+
+		<p>
+			Please respond in any way that feels natural to you. There are no right or wrong answers.
+			You are welcome to express your emotions freely, using your own words and tone.
+		</p>
+
+		<p>
+			If at any point you feel uncomfortable or find it difficult to respond, you may stop and continue to the next part of the study.
+		</p>
+
+		<p>
+			<strong>How it works:</strong><br />
+			Click the smiley icon — it will turn yellow, and Emovoicebot will play an audio message.<br />
+			After listening to the emotional context, press the record button to begin your response.
+			The recording will automatically stop after 20 seconds.
+		</p>
+
+		<p>
+			Once you have finished recording, please return to the survey and proceed to the next section.
+		</p>
+
+		<p>
+			Thank you for your participation. We hope you find the experience engaging and meaningful.
+		</p>
+	</div>
+
+    
+    <div style="text-align:center; clear:left">
+        <p class="instruction" id="instruction">Angry Emotional Scenery From Female Voice</p>
+        <div style="text-align:center">
+            <img src="pics/angry_g.png" width="15%" id="currentSmiley" />
+            <br />
+            <span id="currentText">Angry</span>
+        </div>
+        <audio id="voiceClip" src="context_voice/Hem-angry.wav"></audio>
+        <div id="controls" style="text-align:center">
+            <button id="recordButton" disabled>Start Recording</button><br />
+            <label for="rec">Recording time:</label><br />
+            <progress id="recProg" value="0" max="100"> 0 % </progress>           
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        let mediaRecorder, audioChunks = [], isRecording = false, countdownTimer;
+        const MAX_RECORDING_TIME = 20000;
+
+        const currentSmiley = document.getElementById('currentSmiley');
+        const voiceClip = document.getElementById('voiceClip');
+        const recordButton = document.getElementById('recordButton');
+        const recProg = document.getElementById('recProg');
+        const resultDiv = document.getElementById('result');
+
+        let isPlaying = false;
+        let clickCount = 0;
+        let clickTimer = null;
+        const DOUBLE_CLICK_DELAY = 300;
+
+        // Single/Double click handler
+        currentSmiley.addEventListener('click', () => {
+            clickCount++;
+            
+            if (clickCount === 1) {
+                // Set timer for single click
+                clickTimer = setTimeout(() => {
+                    // Single click action
+                    if (!isPlaying) {
+                        voiceClip.currentTime = 0;
+                        voiceClip.play().then(() => {
+                            isPlaying = true;
+                            currentSmiley.src = "pics/angry.png";
+                            recordButton.disabled = true;
+                        }).catch(error => {
+                            console.error('Audio play error:', error);
+                            showError('Could not play audio: ' + error.message);
+                        });
+                    }
+                    clickCount = 0;
+                }, DOUBLE_CLICK_DELAY);
+            } else if (clickCount === 2) {
+                // Double click action
+                clearTimeout(clickTimer);
+                if (isPlaying) {
+                    voiceClip.pause();
+                    voiceClip.currentTime = 0;
+                    isPlaying = false;
+                    currentSmiley.src = "pics/angry_g.png";
+                    recordButton.disabled = false;
+                }
+                clickCount = 0;
+            }
+        });
+
+        // When audio finishes naturally
+        voiceClip.addEventListener('ended', () => {
+            isPlaying = false;
+            recordButton.disabled = false;
+            currentSmiley.src = "pics/angry_g.png";
+        });
+
+        // Handle audio errors
+        voiceClip.addEventListener('error', () => {
+            isPlaying = false;
+            recordButton.disabled = false;
+            currentSmiley.src = "pics/angry_g.png";
+            showError('Failed to load or play audio file.');
+        });
+
+        recordButton.addEventListener('click', () => {
+            isRecording ? stopRecording() : startRecording();
+        });
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    stream.getTracks().forEach(t => t.stop());
+                    const blob = new Blob(audioChunks, { type: 'audio/wav' });
+                    sendAudioToServer(blob);
+                };
+                
+                mediaRecorder.start();
+                isRecording = true;
+                recordButton.textContent = 'Stop Recording';
+                recordButton.style.backgroundColor = '#f44336';
+                
+                let start = Date.now();
+                countdownTimer = setInterval(() => {
+                    let elapsed = Date.now() - start;
+                    recProg.value = Math.min((elapsed / MAX_RECORDING_TIME) * 100, 100);
+                    if (elapsed >= MAX_RECORDING_TIME) stopRecording();
+                }, 100);
+                
+            } catch (error) {
+                showError('Microphone error: ' + error.message);
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                clearInterval(countdownTimer);
+                isRecording = false;
+                recordButton.textContent = 'Start Recording';
+                recordButton.style.backgroundColor = '#4caf50';
+                recProg.value = 0;
+            }
+        }
+
+        function sendAudioToServer(blob) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                const formData = new FormData();
+                formData.append('data', reader.result);
+                formData.append('emotion_scenario', document.getElementById('instruction').textContent.trim());
+                
+                fetch('emotion_study.php', { method: 'POST', body: formData })
+                    .then(response => {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            showSuccess('Recording saved successfully!');
+                        } else {
+                            showError('Save error: ' + (data.error || 'Unknown error'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Fetch error:', error);
+                        showError('Network error: ' + error.message);
+                    });
+            };
+            reader.readAsDataURL(blob);
+        }
+
+        function showSuccess(msg) {
+            resultDiv.innerHTML = msg;
+            resultDiv.className = 'success';
+        }
+
+        function showError(msg) {
+            resultDiv.innerHTML = msg;
+            resultDiv.className = 'error';
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (isRecording) stopRecording();
+            if (isPlaying) {
+                voiceClip.pause();
+                voiceClip.currentTime = 0;
+            }
+        });
+    </script>
+</body>
+</html>
+

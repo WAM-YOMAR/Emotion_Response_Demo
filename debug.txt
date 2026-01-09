@@ -1,0 +1,8 @@
+bin\OpenVokaWavMean-3-3-win64.exe wav\geja3r2egdup6phefqs9785sm6_0.wav
+
+Emotion analysis of WAV file wav\geja3r2egdup6phefqs9785sm6_0.wav:
+Not enough sonorancy to determine emotions
+
+Not enough sonorancy to determine emotions
+
+Not enough sonorancy to determine emotions

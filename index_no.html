@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emosjoner i stemme – HCI-gruppen, Universitetet i Bergen</title>
+    <meta name="author" content="Yong Ma" />
+    <meta name="keywords" content="emosjoner i stemme, brukerstudie" />
+	<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            height: 50px;
+            width: auto;
+        }
+
+        .language-switcher {
+            display: flex;
+            gap: 12px;
+        }
+
+        .language-flag {
+            height: 28px;
+            width: auto;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: transform 0.2s ease;
+        }
+
+        .language-flag:hover {
+            transform: scale(1.05);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .intro-text {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .privacy-section {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 30px;
+            border-left: 4px solid #ef4444;
+        }
+
+        .privacy-section h2 {
+            color: #dc2626;
+            margin-bottom: 12px;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .privacy-section a {
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .privacy-section a:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        .studies-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: #0f172a;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .gender-section {
+            margin-bottom: 25px;
+        }
+
+        .gender-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            color: #334155;
+        }
+
+        .male-title {
+            color: #1d4ed8;
+        }
+
+        .female-title {
+            color: #be185d;
+        }
+
+        .studies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .study-link {
+            display: block;
+            padding: 16px;
+            text-align: center;
+            text-decoration: none;
+            background: white;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #1e293b;
+        }
+
+        .study-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #3b82f6;
+        }
+
+        .male .study-link {
+            color: #1d4ed8;
+        }
+
+        .male .study-link:hover {
+            border-color: #1d4ed8;
+        }
+
+        .female .study-link {
+            color: #be185d;
+        }
+
+        .female .study-link:hover {
+            border-color: #be185d;
+        }
+
+        .emotion-icon {
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .studies-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .studies-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .study-link {
+                padding: 14px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <img src="pics/UiB.svg" alt="UiB-logo" class="logo">
+            <div class="language-switcher">
+                <img src="https://placehold.co/35x25/e63946/ffffff?text=NO" alt="Norsk" class="language-flag" id="no">
+                <a href="index.html">
+                    <img src="https://placehold.co/35x25/2a9d8f/ffffff?text=UK" alt="Engelsk" class="language-flag" id="uk">
+                </a>
+            </div>
+        </div>
+
+        <h1>Forskning på emosjonsbevisst stemmeinteraksjon</h1>
+        <div class="subtitle">
+            Human–Computer Interaction-gruppen, Universitetet i Bergen (UiB), Norge
+        </div>
+
+        <div class="intro-text">
+            Human–Computer Interaction (HCI)-gruppen ved Universitetet i Bergen forsker på hvordan emosjoner uttrykkes,
+            oppfattes og håndteres gjennom stemmebasert interaksjon.<br>
+            Denne nettsiden støtter vår forskning på emosjonsbevisste stemmeassistenter ved å undersøke hvordan mennesker
+            naturlig responderer på emosjonelt uttrykksfulle systemer. Ved å samle inn taleresponser i emosjonelt ladede
+            scenarier, ønsker vi å utvikle menneskeinspirerte strategier for avspenning, empati og adaptiv dialog, samt
+            forbedre nevrale nettverksmodeller for mer pålitelige og sosialt passende stemmegrensesnitt.
+        </div>
+
+        <div class="privacy-section">
+            <h2>Personvern og databeskyttelse</h2>
+            <div>
+                Ditt personvern er viktig for oss. Vi samler ikke inn eller lagrer informasjon som kan brukes til å
+                identifisere deg.<br>
+                Ved å delta samtykker du i at stemmeopptak kan bli gjort, utelukkende til forskningsformål.
+                Vennligst se vår <a href="legal_no.html">personvernerklæring og informasjon om databeskyttelse</a> for flere detaljer.
+            </div>
+        </div>
+
+        <div class="studies-section">
+            <h2>Pågående brukerstudier og interaktive eksperimenter</h2>
+
+            <div class="gender-section male">
+                <div class="gender-title male-title">Talescenarier – mannlig stemme</div>
+                <div class="studies-grid">
+                    <a href="sad_male_scenario.html" class="study-link">
+                        <span class="emotion-icon">😢</span>Tristhet
+                    </a>
+                    <a href="angry_male_scenario.html" class="study-link">
+                        <span class="emotion-icon">😠</span>Sinne
+                    </a>
+                    <a href="fear_male_scenario.html" class="study-link">
+                        <span class="emotion-icon">😨</span>Frykt
+                    </a>
+                </div>
+            </div>
+
+            <div class="gender-section female">
+                <div class="gender-title female-title">Talescenarier – kvinnelig stemme</div>
+                <div class="studies-grid">
+                    <a href="sad_female_scenario.html" class="study-link">
+                        <span class="emotion-icon">😢</span>Tristhet
+                    </a>
+                    <a href="angry_female_scenario.html" class="study-link">
+                        <span class="emotion-icon">😠</span>Sinne
+                    </a>
+                    <a href="fear_female_scenario.html" class="study-link">
+                        <span class="emotion-icon">😨</span>Frykt
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
